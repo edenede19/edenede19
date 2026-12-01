@@ -29,6 +29,9 @@ PROFILE = {
         ("Valuation → ARR", "implied revenue curve"),
         ("八字全书", "BaZi classics skill"),
     ],
+    "connect": [
+        ("X", "@Edenede519"),
+    ],
     "caption": "PRICE THE FUTURE · READ THE STARS",
     "fallback_stats": {"repos": 2, "stars": 1, "followers": 0},
 }
@@ -41,7 +44,7 @@ COLOR_RAMP = ".:-=+*#%@@"  # colour mode: always draw a glyph so the colours car
 CROP = (0.0, 0.0, 1.0, 1.0)
 ART_MONO = os.environ.get("ART_MONO", "0") == "1"  # True = black-and-white ASCII art  # left, top, right, bottom as fractions of the avatar
 
-W, H = 1000, 520
+W, H = 1000, 580
 MONO = "ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace"
 
 THEMES = {
@@ -142,7 +145,7 @@ def build(theme_name, stats):
     out.append(f'<line x1="24" y1="58" x2="{W - 24}" y2="58" stroke="{t["rule"]}"/>')
 
     # ascii art, one <text> per row, coloured per character
-    ax, ay = 46, 100
+    ax, ay = 46, 128
     # the art always sits on a dark "screen": bright pixels = dense glyphs reads far clearer than the inverse
     pad = 10
     out.append(f'<rect x="{ax - pad}" y="{ay - LINE_H - pad + 2:.0f}" width="{COLS * CHAR_W + 2 * pad:.0f}" '
@@ -170,6 +173,10 @@ def build(theme_name, stats):
     out.append(section("Projects", x, y, t)); y += 36
     for label, value in PROFILE["projects"]:
         out.append(dotted(label, value, x, y, t, key_w=22)); y += 30
+    y += 14
+    out.append(section("Connect", x, y, t)); y += 36
+    for label, value in PROFILE["connect"]:
+        out.append(dotted(label, value, x, y, t, key_w=14)); y += 30
     y += 14
     out.append(section("GitHub Stats", x, y, t)); y += 36
     sep = f'<tspan class="m">  |  </tspan>'
