@@ -9,6 +9,7 @@
 
 [早期 AI 估值](https://github.com/edenede19/early-ai-valuation-skills) · [估值反推 ARR](https://github.com/edenede19/early-ai-valuation-skills/tree/main/valuation-to-arr) · [八字全书](https://github.com/edenede19/BAZI-fortune-telling)
 
-<sub>把一级市场的直觉,写成可以复用的 skill。</sub>
+白天给 AI 公司估值,晚上给人排八字。<br>
+都是在信息不全的时候,对未来下一个判断。我把这两件事都写成了 Claude skill。
 
 </div>
