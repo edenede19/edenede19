@@ -34,12 +34,14 @@ PROFILE = {
 }
 
 # ASCII art settings
-COLS, ROWS = 64, 38
-CHAR_W, LINE_H, ART_FONT = 5.1, 9.6, 8.6
+COLS, ROWS = 92, 54
+CHAR_W, LINE_H, ART_FONT = 4.0, 6.9, 7.0
 RAMP = " .'`:-=+*#%@"
-CROP = (0.0, 0.0, 1.0, 1.0)  # left, top, right, bottom as fractions of the avatar
+COLOR_RAMP = ".:-=+*#%@@"  # colour mode: always draw a glyph so the colours carry the picture
+CROP = (0.0, 0.0, 1.0, 1.0)
+ART_MONO = os.environ.get("ART_MONO", "0") == "1"  # True = black-and-white ASCII art  # left, top, right, bottom as fractions of the avatar
 
-W, H = 1000, 500
+W, H = 1000, 520
 MONO = "ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace"
 
 THEMES = {
@@ -91,13 +93,17 @@ def ascii_cells(dense_dark):
         for x in range(COLS):
             v = gray.getpixel((x, y)) / 255
             d = 1 - v if dense_dark else v
-            ch = RAMP[min(len(RAMP) - 1, int(d * len(RAMP)))]
+            ramp = RAMP if ART_MONO else COLOR_RAMP
+            ch = ramp[min(len(ramp) - 1, int(d * len(ramp)))]
             r, g, b = img.getpixel((x, y))
             if dense_dark:  # darken a little so colours read on white
-                r, g, b = (int(c * 0.78) for c in (r, g, b))
+                r, g, b = (int(c * 0.88) for c in (r, g, b))
             else:           # lift a little so colours read on black
                 r, g, b = (int(c + (255 - c) * 0.15) for c in (r, g, b))
-            row.append((ch, f"#{r:02x}{g:02x}{b:02x}"))
+            if ART_MONO:
+                row.append((ch, "#24292f" if dense_dark else "#d0d7de"))
+            else:
+                row.append((ch, f"#{r:02x}{g:02x}{b:02x}"))
         cells.append(row)
     return cells
 
@@ -136,19 +142,23 @@ def build(theme_name, stats):
     out.append(f'<line x1="24" y1="58" x2="{W - 24}" y2="58" stroke="{t["rule"]}"/>')
 
     # ascii art, one <text> per row, coloured per character
-    ax, ay = 44, 92
+    ax, ay = 46, 100
+    # the art always sits on a dark "screen": bright pixels = dense glyphs reads far clearer than the inverse
+    pad = 10
+    out.append(f'<rect x="{ax - pad}" y="{ay - LINE_H - pad + 2:.0f}" width="{COLS * CHAR_W + 2 * pad:.0f}" '
+               f'height="{ROWS * LINE_H + 2 * pad:.0f}" rx="8" fill="#0d1117"/>')
     out.append('<g class="art">')
-    for r, row in enumerate(ascii_cells(t["art_dark_is_dense"])):
+    for r, row in enumerate(ascii_cells(False)):
         spans = "".join(f'<tspan fill="{col}">{escape(ch)}</tspan>' for ch, col in row)
         out.append(f'<text class="a" x="{ax}" y="{ay + r * LINE_H:.1f}" xml:space="preserve" '
                    f'textLength="{COLS * CHAR_W:.0f}" lengthAdjust="spacingAndGlyphs">{spans}</text>')
     out.append('</g>')
-    cap_y = ay + ROWS * LINE_H + 14
+    cap_y = ay + ROWS * LINE_H + 22
     out.append(f'<text x="{ax + COLS * CHAR_W / 2:.0f}" y="{cap_y:.0f}" text-anchor="middle" '
                f'fill="{t["muted"]}" font-size="12" letter-spacing="2.5">{escape(PROFILE["caption"])}</text>')
 
     # info column
-    x, y = 420, 108
+    x, y = 450, 118
     handle = f'{PROFILE["login"]}@github'
     out.append(f'<text x="{x}" y="{y}" fill="{t["accent"]}" font-size="24" font-weight="700">'
                f'{escape(handle)}<tspan class="cur">_</tspan></text>')
