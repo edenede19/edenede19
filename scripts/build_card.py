@@ -37,7 +37,7 @@ PROFILE = {
 COLS, ROWS = 64, 38
 CHAR_W, LINE_H, ART_FONT = 5.1, 9.6, 8.6
 RAMP = " .'`:-=+*#%@"
-CROP = (0.08, 0.02, 0.92, 1.0)  # left, top, right, bottom as fractions of the avatar
+CROP = (0.0, 0.0, 1.0, 1.0)  # left, top, right, bottom as fractions of the avatar
 
 W, H = 1000, 500
 MONO = "ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace"
